@@ -545,3 +545,4 @@ body.home.bg-paikido { --home-img: url(bg/aikido.webp); --home-ov: linear-gradie
 .cmp-tbl tbody th { min-width: 96px; max-width: 120px; }
 .cmp-tbl td.cmp-d small { color: var(--ink-3); font-weight: 500; }
 .cmp-tbl td { white-space: nowrap; }
+body.home.bg-pjodo { --home-img: url(bg/jodo.webp); --home-ov: linear-gradient(180deg, rgba(10,9,8,.40) 0%, rgba(10,9,8,.58) 32%, rgba(10,9,8,.84) 62%, rgba(10,9,8,.92) 100%); --shu: #e07a46; --shu-deep: #b0522c; --shu-soft: rgba(224,122,70,.20); --gold: #f0d9a8; --gold-soft: rgba(240,217,168,.18); }

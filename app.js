@@ -461,6 +461,7 @@
     { id: 'pkarate', kj: '空手', name: 'Karaté · coup de poing', credit: 'Illustration IA originale' },
     { id: 'parmure', kj: '居合', name: 'Iaïdo · le sabre au jardin', credit: 'Illustration IA originale' },
     { id: 'psamurai', kj: '侍', name: 'Samouraï au coucher du soleil', credit: 'Illustration IA originale' },
+    { id: 'pjodo', kj: '杖道', name: 'Jōdō · jo contre bokken', credit: 'Illustration IA originale' },
     { id: 'paikido', kj: '合気道', name: 'Aïkido · projection', credit: 'Illustration IA originale' },
     { id: 'torii', kj: '鳥居', name: 'Torii à l’aube' },
     { id: 'fuji', kj: '富士', name: 'Fuji et sakura' },
