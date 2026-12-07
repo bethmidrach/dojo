@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dōjō Entraînement · 武</title>
+  <meta name="description" content="Le carnet d'entraînement de Hillel : arts martiaux, musculation, défis du jour, santé, étude quotidienne, la Voie et parcours GPS.">
+  <meta name="theme-color" content="#0d0c0b">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dōjō Training">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="Dōjō Entraînement · 武">
+  <meta property="og:description" content="Aïkido, Jodo, Karaté, musculation, défis, santé et parcours : la voie, jour après jour.">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css?v=20261207a">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg class="enso" viewBox="0 0 120 120" focusable="false">
+        <path d="M78 16 C 48 6, 14 26, 14 62 C 14 94, 44 110, 70 104 C 96 98, 110 74, 104 48 C 100 34, 92 24, 84 19" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+        <path d="M22 44 C 30 26, 50 16, 70 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+      </svg><span class="mark-kanji">武</span></div>
+      <div class="brand-text">
+        <h1>Dōjō <span>Entraînement</span></h1>
+        <p class="sub" id="date-label"></p>
+      </div>
+      <button class="icon-btn" type="button" id="open-data" aria-label="Données et réglages" title="Données et réglages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 1.3-8 3v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6c0-1.7-3.6-3-8-3Zm0 2c3.7 0 6 1 6 1s-2.3 1-6 1-6-1-6-1 2.3-1 6-1ZM6 8.3C7.5 8.8 9.6 9 12 9s4.5-.2 6-.7V12c0 .3-2 1-6 1s-6-.7-6-1V8.3Zm0 6c1.5.5 3.6.7 6 .7s4.5-.2 6-.7V18c0 .3-2 1-6 1s-6-.7-6-1v-3.7Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#aujourdhui" data-view="aujourdhui"><span class="kj">今</span><span class="lbl"><span class="l-long">Aujourd’hui</span><span class="l-short">Jour</span></span></a>
+    <a href="#semaine" data-view="semaine"><span class="kj">場</span><span class="lbl">Dojo</span></a>
+    <a href="#muscu" data-view="muscu"><span class="kj">力</span><span class="lbl">Muscu</span></a>
+    <a href="#sante" data-view="sante"><span class="kj">体</span><span class="lbl">Santé</span></a>
+    <a href="#etude" data-view="etude"><span class="kj">学</span><span class="lbl">Étude</span></a>
+    <a href="#voie" data-view="voie"><span class="kj">道</span><span class="lbl">Voie</span></a>
+    <a href="#carte" data-view="carte"><span class="kj">地</span><span class="lbl">Carte</span></a>
+  </nav>
+
+  <main id="main">
+    <section class="view" id="view-aujourdhui" aria-labelledby="t-auj">
+      <div id="home-banner" class="home-banner"></div>
+      <h2 class="section-title" id="t-auj"><span class="kj">今日</span> Aujourd’hui</h2>
+      <div id="today-root"></div>
+    </section>
+
+    <section class="view" id="view-semaine" aria-labelledby="t-sem" hidden>
+      <h2 class="section-title" id="t-sem"><span class="kj">道場</span> Dojo</h2>
+      <div id="week-root"></div>
+    </section>
+
+    <section class="view" id="view-muscu" aria-labelledby="t-mus" hidden>
+      <h2 class="section-title" id="t-mus"><span class="kj">力</span> Journal de musculation</h2>
+      <div id="muscu-root"></div>
+    </section>
+
+    <section class="view" id="view-sante" aria-labelledby="t-san" hidden>
+      <h2 class="section-title" id="t-san"><span class="kj">体</span> Santé, défis &amp; nutrition</h2>
+      <h3 class="sub-title" id="t-def"><span class="kj">挑戦</span> Défis du jour</h3>
+      <div id="defis-root"></div>
+      <h3 class="sub-title"><span class="kj">健康</span> Santé &amp; nutrition</h3>
+      <div id="sante-root"></div>
+    </section>
+
+    <section class="view" id="view-etude" aria-labelledby="t-etu" hidden>
+      <h2 class="section-title" id="t-etu"><span class="kj">学</span> Étude quotidienne</h2>
+      <div id="etude-root"></div>
+    </section>
+
+    <section class="view" id="view-voie" aria-labelledby="t-voi" hidden>
+      <h2 class="section-title" id="t-voi"><span class="kj">道</span> La Voie</h2>
+      <div id="voie-root"></div>
+    </section>
+
+    <section class="view" id="view-carte" aria-labelledby="t-car" hidden>
+      <h2 class="section-title" id="t-car"><span class="kj">地</span> Parcours</h2>
+      <div class="card map-card">
+        <div id="map" role="region" aria-label="Carte des parcours"></div>
+        <div class="map-tools">
+          <button type="button" class="chip" id="map-locate">◎ Ma position</button>
+          <button type="button" class="chip" id="map-all">Tous les parcours</button>
+        </div>
+      </div>
+      <div id="carte-root"></div>
+    </section>
+  </main>
+
+  <dialog id="data-dialog" aria-labelledby="dlg-title">
+    <form method="dialog" class="dlg">
+      <h2 id="dlg-title"><span class="kj">記録</span> Données &amp; réglages</h2>
+      <p class="muted">Tout est enregistré sur cet appareil (dans le navigateur). Faites une sauvegarde de temps en temps pour ne rien perdre.</p>
+      <div class="row wrap">
+        <button type="button" class="btn primary" id="export-json">⬇︎ Exporter (JSON)</button>
+        <label class="btn file-btn">⬆︎ Importer (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden></label>
+      </div>
+      <div class="row wrap">
+        <button type="button" class="btn" id="export-table">⬇︎ Tableau comparatif (CSV)</button>
+        <button type="button" class="btn" id="export-muscu">⬇︎ Progression musculation (CSV)</button>
+      </div>
+      <p class="muted small">Tableaux ouvrables dans Excel, Numbers ou Google Sheets : une ligne par jour (eau, protéines, défis, étude, compléments, poids, séances, musculation) pour suivre l’évolution.</p>
+      <p class="muted small" id="storage-info"></p>
+      <h3>Réglages</h3>
+      <label class="field">La semaine commence le
+        <select id="set-weekstart"><option value="0">Dimanche</option><option value="1">Lundi</option></select>
+      </label>
+      <label class="field">Lieu des zmanim
+        <select id="set-zm"><option value="auto">Ma position (GPS) · sinon Rishon LeZion</option><option value="rishon">Rishon LeZion</option><option value="lod">Lod</option><option value="netanya">Netanya</option><option value="jerusalem">Jérusalem</option></select>
+      </label>
+      <label class="field">Fond de la page Aujourd’hui
+        <select id="set-bg"></select>
+      </label>
+      <label class="field">Bouton דבר מלכות
+        <select id="set-dm"><option value="shortcut">Raccourci iPhone « דבר מלכות » (défaut)</option><option value="store">Page App Store / Play Store</option><option value="custom">Lien personnalisé</option></select>
+      </label>
+      <label class="field" id="set-dmc-wrap" hidden>Lien de l’app (ex. monapp://)
+        <input type="text" id="set-dmc" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://… ou monapp://">
+      </label>
+      <p class="muted small">« Raccourci iOS » ouvre l’app installée via l’app Raccourcis : créez un raccourci nommé exactement « דבר מלכות » avec l’action « Ouvrir l’app ».</p>
+      <div class="field-grid">
+        <label class="field">Objectif eau (ml)<input type="number" id="set-water" min="250" step="250" inputmode="numeric"></label>
+        <label class="field">Objectif protéines (g)<input type="number" id="set-protein" min="10" step="5" inputmode="numeric"></label>
+      </div>
+      <div class="row between">
+        <button type="button" class="btn danger ghost" id="reset-all">Tout effacer</button>
+        <button type="submit" class="btn">Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="rest-timer" id="rest-timer" hidden aria-label="Minuteur de repos"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="app.js?v=20261207a"></script>
+</body>
+</html>
