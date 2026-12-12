@@ -823,7 +823,7 @@
     // Étude
     var sn = studyCount(t), ss = streak(allStudyDone), sl = studyList(t);
     h += '<div class="card"><h3><span class="kj">学</span> Étude du jour<span class="right">' + sn + '/' + sl.length + ' · série ' + ss + ' j</span></h3>' + bar(sl.length ? sn / sl.length : 0, 'gold') +
-      '<div class="study-chips" dir="rtl">' + sl.map(function (x) { var on = studyDone(t, x.id); return '<button type="button" class="schip" dir="auto" data-act="study" data-id="' + x.id + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(x.he) + '</button>'; }).join('') + '</div>' +
+      '<div class="study-chips" dir="rtl">' + sl.map(function (x) { var on = studyDone(t, x.id); return '<button type="button" class="schip study-he" dir="auto" data-act="study" data-id="' + x.id + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(x.he) + '</button>'; }).join('') + '</div>' +
       '<p class="hint"><a href="#etude" class="lnk">Ouvrir l’étude →</a></p></div>';
     // Compléments
     h += '<div class="card"><h3><span class="kj">薬</span> Compléments</h3>' + suppsHTML(o) + '</div>';

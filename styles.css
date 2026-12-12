@@ -582,7 +582,16 @@ body.home.bg-jodo-bamboo { --home-img: url(bg/jodo-gravure.webp); --home-ov: lin
 .todo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 
 /* Frank Ruhl Libre pour les textes hébreux de l’étude. Le fichier ne couvre que l’hébreu. */
-#view-etude .study-he, #study-editor-dialog .study-he { font-family: 'FrankRuhl', var(--body); }
+#view-aujourdhui .study-he,
+#view-etude .study-he,
+#view-etude .st-links [lang="he"],
+#view-etude .hy h3 [lang="he"],
+#view-etude .hy-body[lang="he"],
+#study-editor-dialog .study-he {
+  font-family: 'FrankRuhl', 'Times New Roman', 'Arial Hebrew', serif;
+  font-weight: 400;
+}
+#view-aujourdhui .schip.study-he { font-size: 1.15rem; }
 #view-etude .st-main > .study-he { font-size: 1.48rem; line-height: 1.2; }
 #view-etude .study-tbl th.study-he { font-size: 1rem; }
 #view-etude .hy-body[lang="he"] { font-size: 1.22rem; line-height: 1.65; }
