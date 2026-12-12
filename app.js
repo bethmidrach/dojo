@@ -654,10 +654,10 @@
       });
       if (x.hy) links += '<a class="btn sm ghost" href="#hy-etude" data-act="hy-jump">Lire ici ↓</a>';
       return '<li class="st' + (on ? ' on' : '') + '"><button type="button" class="st-check" data-act="study" data-id="' + x.id + '" aria-pressed="' + on + '" aria-label="' + esc(x.fr) + ' : fait">' + (on ? '✓' : '') + '</button>' +
-        '<div class="st-main"><b dir="auto">' + esc(x.he) + '</b><small dir="ltr">' + esc(x.fr) + ' · série ' + sk + ' j <span class="dots7" aria-label="7 derniers jours">' + dots + '</span></small>' +
+        '<div class="st-main"><b class="study-he" dir="auto">' + esc(x.he) + '</b><small dir="ltr">' + esc(x.fr) + ' · série ' + sk + ' j <span class="dots7" aria-label="7 derniers jours">' + dots + '</span></small>' +
         (links ? '<div class="st-links" dir="ltr">' + links + '</div>' : '') + '</div></li>';
     }).join('') + '</ul>' +
-      '<p class="hint">דבר מלכות : <a class="lnk" href="' + DM_WEB + '" target="_blank" rel="noopener">Version web ↗</a></p></div>';
+      '<p class="hint"><bdi lang="he">דבר מלכות</bdi> : <a class="lnk" href="' + DM_WEB + '" target="_blank" rel="noopener">Version web ↗</a></p></div>';
     h += '<div id="hy-etude" class="span2">' + hayomYomCard(t) + '</div>';
     h += '<div class="card span2"><h3><span class="kj">七日</span> 7 derniers jours</h3>' + studyTable() + '</div>';
     h += '</div><p class="hint">Les cases repartent à zéro chaque jour à minuit ; l’historique est conservé.</p>';
@@ -673,7 +673,7 @@
         items.map(function (x) { return '<td class="' + (studyDone(d, x.id) ? 'ok' : '') + '">' + (!studyActive(d, x) ? '–' : studyDone(d, x.id) ? '✓' : '·') + '</td>'; }).join('') +
         '<td class="' + (n === nl ? 'ok' : '') + '">' + n + '/' + nl + '</td></tr>';
     }
-    return '<div class="tbl-wrap"><table class="tbl study-tbl"><thead><tr><th scope="col">Jour</th>' + items.map(function (x) { return '<th scope="col" dir="auto">' + esc(x.he) + '</th>'; }).join('') + '<th scope="col">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return '<div class="tbl-wrap"><table class="tbl study-tbl"><thead><tr><th scope="col">Jour</th>' + items.map(function (x) { return '<th class="study-he" scope="col" dir="auto">' + esc(x.he) + '</th>'; }).join('') + '<th scope="col">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function renderVoie() {
@@ -1702,7 +1702,7 @@
   function renderStudyEditor() {
     $('#study-editor-rows').innerHTML = studyDraft.map(function (x, i) {
       var base = studyBase(x.id), name = x.name || (base && base.he) || '';
-      return '<li class="study-edit-row"><label class="field"><span class="sr-only">Nom de l’étude ' + (i + 1) + '</span><input type="text" maxlength="80" required dir="auto" value="' + esc(name) + '" data-study-name="' + i + '"></label>' +
+      return '<li class="study-edit-row"><label class="field"><span class="sr-only">Nom de l’étude ' + (i + 1) + '</span><input type="text" maxlength="80" required class="study-he" dir="auto" value="' + esc(name) + '" data-study-name="' + i + '"></label>' +
         '<div class="row study-edit-actions"><label><input type="checkbox" data-study-show="' + i + '"' + (x.show ? ' checked' : '') + '> Afficher</label>' +
         '<button type="button" class="btn sm ghost" data-study-move="-1" data-index="' + i + '" aria-label="Monter l’étude ' + (i + 1) + '"' + (!i ? ' disabled' : '') + '>↑</button>' +
         '<button type="button" class="btn sm ghost" data-study-move="1" data-index="' + i + '" aria-label="Descendre l’étude ' + (i + 1) + '"' + (i === studyDraft.length - 1 ? ' disabled' : '') + '>↓</button></div></li>';

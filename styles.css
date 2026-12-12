@@ -579,3 +579,10 @@ body.home.bg-samurai-snow { --home-img: url(bg/samurai-lantern.webp); --home-ov:
 .todo-row.is-done span { text-decoration: line-through; color: var(--ink-3); }
 .todo-row .x-btn { width: 44px; height: 44px; }
 .todo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+
+/* Frank Ruhl Libre pour les textes hébreux de l’étude. Le fichier ne couvre que l’hébreu. */
+#view-etude .study-he, #study-editor-dialog .study-he { font-family: 'FrankRuhl', var(--body); }
+#view-etude .st-main > .study-he { font-size: 1.48rem; line-height: 1.2; }
+#view-etude .study-tbl th.study-he { font-size: 1rem; }
+#view-etude .hy-body[lang="he"] { font-size: 1.22rem; line-height: 1.65; }
+#view-etude .hy-body[lang="he"] .hy-info { font-size: 1.02rem; }
