@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=20261207a">
+  <link rel="stylesheet" href="styles.css?v=20261212a">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -65,7 +65,7 @@
     </section>
 
     <section class="view" id="view-sante" aria-labelledby="t-san" hidden>
-      <h2 class="section-title" id="t-san"><span class="kj">体</span> Santé, défis &amp; nutrition</h2>
+      <div class="health-toolbar"><h2 class="section-title" id="t-san"><span class="kj">体</span> Santé, défis &amp; nutrition</h2><button type="button" class="btn sm ghost" data-act="health-edit">Modifier les objectifs</button></div>
       <h3 class="sub-title" id="t-def"><span class="kj">挑戦</span> Défis du jour</h3>
       <div id="defis-root"></div>
       <h3 class="sub-title"><span class="kj">健康</span> Santé &amp; nutrition</h3>
@@ -119,13 +119,6 @@
       <label class="field">Fond de la page Aujourd’hui
         <select id="set-bg"></select>
       </label>
-      <label class="field">Bouton דבר מלכות
-        <select id="set-dm"><option value="shortcut">Raccourci iPhone « דבר מלכות » (défaut)</option><option value="store">Page App Store / Play Store</option><option value="custom">Lien personnalisé</option></select>
-      </label>
-      <label class="field" id="set-dmc-wrap" hidden>Lien de l’app (ex. monapp://)
-        <input type="text" id="set-dmc" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://… ou monapp://">
-      </label>
-      <p class="muted small">« Raccourci iOS » ouvre l’app installée via l’app Raccourcis : créez un raccourci nommé exactement « דבר מלכות » avec l’action « Ouvrir l’app ».</p>
       <div class="field-grid">
         <label class="field">Objectif eau (ml)<input type="number" id="set-water" min="250" step="250" inputmode="numeric"></label>
         <label class="field">Objectif protéines (g)<input type="number" id="set-protein" min="10" step="5" inputmode="numeric"></label>
@@ -137,11 +130,35 @@
     </form>
   </dialog>
 
+  <dialog id="health-goals-dialog" aria-labelledby="health-goals-title">
+    <form class="dlg" id="health-goals-form">
+      <h2 id="health-goals-title"><span class="kj">体</span> Modifier les objectifs</h2>
+      <div class="field-grid">
+        <label class="field">Eau (ml / jour)<input type="number" id="goal-water" min="250" step="any" inputmode="numeric" required></label>
+        <label class="field">Protéines (g / jour)<input type="number" id="goal-protein" min="10" step="any" inputmode="numeric" required></label>
+      </div>
+      <h3>Défis du jour</h3>
+      <div class="field-grid" id="goal-challenges"></div>
+      <p class="hint">Les nouveaux objectifs de répétitions s’appliquent à partir d’aujourd’hui.</p>
+      <div class="row between"><button type="button" class="btn ghost" id="health-goals-cancel">Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="study-editor-dialog" aria-labelledby="study-editor-title">
+    <form class="dlg" id="study-editor-form">
+      <h2 id="study-editor-title"><span class="kj">学</span> Modifier le programme</h2>
+      <p class="muted small">Renommez les études, changez leur ordre avec les flèches ou masquez-les dans le programme du jour. Les coches passées sont conservées.</p>
+      <ol class="study-editor-rows" id="study-editor-rows"></ol>
+      <button type="button" class="btn sm gold" id="study-add">+ Ajouter une étude</button>
+      <div class="row between"><button type="button" class="btn ghost" id="study-editor-cancel">Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div>
+    </form>
+  </dialog>
+
   <div class="rest-timer" id="rest-timer" hidden aria-label="Minuteur de repos"></div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet.js"></script>
-  <script src="app.js?v=20261207a"></script>
+  <script src="app.js?v=20261212a"></script>
 </body>
 </html>

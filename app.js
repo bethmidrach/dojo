@@ -24,18 +24,17 @@
     { id: 'epaules', name: 'Épaules', ex: ['Développé militaire', 'Développé haltères assis', 'Élévations latérales', 'Oiseau', 'Face pull'] }
   ];
   GROUPS.push({ id: 'jambes', name: 'Jambes', ex: ['Squat', 'Presse à cuisses', 'Fentes', 'Soulevé de terre roumain', 'Leg extension', 'Leg curl', 'Hip thrust', 'Mollets debout', 'Mollets assis'] });
-  var DM_APP = 'https://apps.apple.com/il/app/id1134950096';
   var DM_WEB = 'https://dvarmalchus.co.il/';
   var CH = 'https://he.chabad.org/dailystudy/';
   var STUDY = [
-    { id: 'chitas', he: 'חת״ת', fr: 'Ḥoumach · Tehilim · Tanya', dm: true, links: [['חומש', CH + 'torahreading.asp'], ['תהילים', CH + 'tehillim.asp'], ['תניא', CH + 'tanya.asp']] },
-    { id: 'hayomyom', he: 'היום יום', fr: 'Hayom Yom', dm: true, hy: true, links: [['chabad.org', CH + 'hayomyom.asp']] },
-    { id: 'rambam', he: 'רמב״ם', fr: 'Rambam du jour', dm: true, links: [['3 פרקים', CH + 'rambam.asp?rambamChapters=3'], ['פרק אחד', CH + 'rambam.asp?rambamChapters=1']] },
-    { id: 'gemara', he: 'גמרא', fr: 'Guemara' },
-    { id: 'nach', he: 'נ״ך', fr: 'Nakh' },
-    { id: 'shabbat', he: 'הלכות שבת', ab: 'שבת', fr: 'Lois du Chabbat' },
     { id: 'chassidut', he: 'חסידות', fr: 'Ḥassidout' },
-    { id: 'otzrot', he: 'אוצרות חיים', ab: 'אוצרות', fr: 'Otsarot ḥayim', added: true }
+    { id: 'otzrot', he: 'אוצרות חיים', ab: 'אוצרות', fr: 'Otsarot ḥayim', added: true },
+    { id: 'chitas', he: 'חת״ת', fr: 'Ḥoumach · Tehilim · Tanya', dm: true, links: [['חומש', CH + 'torahreading.asp'], ['תהילים', CH + 'tehillim.asp'], ['תניא', CH + 'tanya.asp']] },
+    { id: 'rambam', he: 'רמב״ם', fr: 'Rambam du jour', dm: true, links: [['3 פרקים', CH + 'rambam.asp?rambamChapters=3'], ['פרק אחד', CH + 'rambam.asp?rambamChapters=1']] },
+    { id: 'hayomyom', he: 'היום יום', fr: 'Hayom Yom', dm: true, hy: true, links: [['chabad.org', CH + 'hayomyom.asp']] },
+    { id: 'nach', he: 'נ״ך', fr: 'Nakh' },
+    { id: 'shabbat', he: 'הלכה', fr: 'Halakha' },
+    { id: 'gemara', he: 'גמרא', fr: 'Guemara', hidden: true }
   ];
   var DISC_BASE = DISC.slice();
   var DISC_COLORS = ['#b58be0', '#5ec4c4', '#e08bb0', '#9bd45a', '#e0a05a', '#6aa0e0'];
@@ -128,13 +127,21 @@
 
   /* ───────── État ───────── */
   function defaults() {
-    return { version: 2, settings: { weekStart: 0, water: 2000, protein: 120, chalSince: {}, discGoal: {}, zmCity: 'auto', zmPos: null, hyLang: 'he', customDisc: [], studySince: {}, dmOpen: 'shortcut', dmCustom: '' }, weeks: {}, days: {}, strength: [], weights: {}, routes: [], recording: null, foods: null };
+    return { version: 2, settings: { weekStart: 0, water: 2000, protein: 120, chalSince: {}, discGoal: {}, zmCity: 'auto', zmPos: null, hyLang: 'he', customDisc: [], studySince: {}, studyItems: [], studyStart: '2026-12-12', challengeGoals: {} }, weeks: {}, days: {}, strength: [], weights: {}, routes: [], recording: null, foods: null };
   }
   function merge(base, o) {
     var s = base;
     ['weeks', 'days', 'weights'].forEach(function (k) { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) s[k] = o[k]; });
     ['strength', 'routes'].forEach(function (k) { if (Array.isArray(o[k])) s[k] = o[k]; });
     if (o.settings && typeof o.settings === 'object') {
+      if (typeof o.settings.studyStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.settings.studyStart)) s.settings.studyStart = o.settings.studyStart;
+      if (Array.isArray(o.settings.studyItems)) s.settings.studyItems = normalizeStudy(o.settings.studyItems);
+      if (o.settings.challengeGoals && typeof o.settings.challengeGoals === 'object') {
+        CHAL.forEach(function (c) {
+          var g = o.settings.challengeGoals[c.id];
+          if (Array.isArray(g)) s.settings.challengeGoals[c.id] = g.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && Number.isSafeInteger(x.goal) && x.goal >= 1 && x.goal <= 10000; }).sort(function (a, b) { return a.from.localeCompare(b.from); });
+        });
+      }
       if (o.settings.weekStart === 0 || o.settings.weekStart === 1) s.settings.weekStart = o.settings.weekStart;
       if (+o.settings.water > 0) s.settings.water = +o.settings.water;
       if (+o.settings.protein > 0) s.settings.protein = +o.settings.protein;
@@ -145,8 +152,6 @@
       if (['he', 'fr', 'en'].indexOf(o.settings.hyLang) >= 0) s.settings.hyLang = o.settings.hyLang;
       if (Array.isArray(o.settings.customDisc)) s.settings.customDisc = o.settings.customDisc.filter(function (c) { return c && c.id && c.name; }).map(function (c) { return { id: String(c.id), name: String(c.name), kj: String(c.kj || '武'), s: String(c.s || c.name.charAt(0)), c: String(c.c || '#b58be0') }; });
       if (o.settings.studySince && typeof o.settings.studySince === 'object' && !Array.isArray(o.settings.studySince)) s.settings.studySince = o.settings.studySince;
-      if (['store', 'shortcut', 'custom'].indexOf(o.settings.dmOpen) >= 0) s.settings.dmOpen = o.settings.dmOpen;
-      if (typeof o.settings.dmCustom === 'string') s.settings.dmCustom = o.settings.dmCustom;
     }
     if (Array.isArray(o.foods)) s.foods = o.foods.filter(function (f) { return f && f.n && +f.g > 0; });
     if (o.recording && Array.isArray(o.recording.points)) s.recording = o.recording;
@@ -162,8 +167,6 @@
     if (!s.settings.studySince || typeof s.settings.studySince !== 'object') s.settings.studySince = {};
     STUDY.forEach(function (x) { if (x.added && !s.settings.studySince[x.id]) s.settings.studySince[x.id] = today(); });
     if (!Array.isArray(s.settings.customDisc)) s.settings.customDisc = [];
-    if (['store', 'shortcut', 'custom'].indexOf(s.settings.dmOpen) < 0) s.settings.dmOpen = 'shortcut';
-    if (typeof s.settings.dmCustom !== 'string') s.settings.dmCustom = '';
     s.version = 2;
     return s;
   }
@@ -197,7 +200,7 @@
     if (typeof o.protein !== 'number') o.protein = 0;
     return o;
   }
-  function peekDay(d) { return state.days[d] || { ch: {}, supp: {}, study: {}, water: 0, protein: 0 }; }
+  function peekDay(d) { return Object.assign({ ch: {}, supp: {}, study: {}, water: 0, protein: 0 }, state.days[d]); }
 
   /* Semaine */
   function weekStartOf(s) {
@@ -237,16 +240,53 @@
 
   /* Défis */
   function chalVal(d, id) { var o = state.days[d]; return (o && o.ch && o.ch[id]) || 0; }
-  function chalComplete(d, c) { return chalVal(d, c.id) >= c.goal; }
+  function chalGoal(d, c) {
+    var goals = state.settings.challengeGoals[c.id] || [];
+    for (var i = goals.length - 1; i >= 0; i--) if (goals[i].from <= d) return goals[i].goal;
+    return c.goal;
+  }
+  function chalComplete(d, c) { return chalVal(d, c.id) >= chalGoal(d, c); }
   function chalActive(d, c) { var s = state.settings.chalSince && state.settings.chalSince[c.id]; return !s || d >= s; }
   function chalFor(d) { return CHAL.filter(function (c) { return chalActive(d, c); }); }
   function allChalDone(d) { return chalFor(d).every(function (c) { return chalComplete(d, c); }); }
   /* Étude */
   function studyDone(d, id) { var o = state.days[d]; return !!(o && o.study && o.study[id]); }
-  function studyActive(d, x) { var sn = state.settings.studySince && state.settings.studySince[x.id]; return !x.added || (!!sn && d >= sn); }
-  function studyList(d) { return STUDY.filter(function (x) { return studyActive(d, x); }); }
+  function studyBase(id) { return STUDY.find(function (x) { return x.id === id; }); }
+  function normalizeStudy(rows) {
+    var seen = Object.create(null);
+    return rows.reduce(function (out, x) {
+      if (!x || typeof x.id !== 'string' || seen[x.id]) return out;
+      var isBase = !!studyBase(x.id);
+      if (!isBase && !/^custom-[a-z0-9]+$/.test(x.id)) return out;
+      var name = typeof x.name === 'string' ? x.name.trim().slice(0, 80) : '';
+      if (!isBase && !name) return out;
+      seen[x.id] = true;
+      out.push({ id: x.id, name: name, show: x.show !== false, from: /^\d{4}-\d{2}-\d{2}$/.test(x.from) ? x.from : today() });
+      return out;
+    }, []);
+  }
+  function studyProgram() {
+    var rows = state.settings.studyItems.slice();
+    STUDY.forEach(function (x) {
+      if (!rows.some(function (r) { return r.id === x.id; })) rows.push({ id: x.id, name: x.he, show: !x.hidden, from: state.settings.studyStart });
+    });
+    return rows;
+  }
+  function allStudyItems() {
+    return studyProgram().map(function (x) {
+      var b = studyBase(x.id);
+      return Object.assign({}, b || { id: x.id, fr: 'Étude personnalisée' }, { he: x.name || (b && b.he), show: x.show, from: x.from });
+    });
+  }
+  function studyActive(d, x) {
+    var sn = state.settings.studySince[x.id];
+    if (x.added && (!sn || d < sn) && !studyDone(d, x.id)) return false;
+    if (!studyBase(x.id) && d < x.from) return false;
+    return x.show || (d < today() && studyDone(d, x.id)) || (x.id === 'gemara' && d < state.settings.studyStart);
+  }
+  function studyList(d) { return allStudyItems().filter(function (x) { return studyActive(d, x); }); }
   function studyCount(d) { return studyList(d).filter(function (x) { return studyDone(d, x.id); }).length; }
-  function allStudyDone(d) { return studyCount(d) === studyList(d).length; }
+  function allStudyDone(d) { var list = studyList(d); return !!list.length && list.every(function (x) { return studyDone(d, x.id); }); }
   function streak(test) {
     var d = today(), n = 0;
     if (!test(d)) d = addDays(d, -1);
@@ -454,7 +494,7 @@
   }
   var VIEWS = ['aujourdhui', 'semaine', 'muscu', 'sante', 'etude', 'voie', 'carte'];
   var current = 'aujourdhui';
-  var ui = { foodQty: {}, foodEdit: null, hyOpen: false, weekOffset: 0, mGroup: 'biceps', mEx: '', mSets: [{ kg: '', reps: '' }], mDate: null, mNote: '', mEdit: null, chartEx: '', wRange: 90, viewDate: null, cmpMode: 'first', cmpGroup: 'all', histAll: false };
+  var ui = { foodQty: {}, foodEdit: null, hyOpen: false, weekOffset: 0, mGroup: 'biceps', mEx: '', mSets: [{ kg: '', reps: '' }], mDate: null, mNote: '', mEdit: null, chartEx: '', wRange: 90, viewDate: null, cmpMode: 'first', cmpGroup: 'all', histAll: false, cmpOpen: true, histOpen: true };
 
   /* Fond de la page d’accueil : une image japonaise par jour, chacune avec sa palette */
   var HOME_BG = [
@@ -478,7 +518,10 @@
     { id: 'momiji', kj: '紅葉', name: 'Érables d’automne' },
     { id: 'karesansui', kj: '枯山水', name: 'Jardin zen' },
     { id: 'shiro', kj: '城', name: 'Le château' },
-    { id: 'sando', kj: '参道', name: 'Chemin du sanctuaire' }
+    { id: 'sando', kj: '参道', name: 'Chemin du sanctuaire' },
+    { id: 'karate-autumn', kj: '空手', name: 'Karaté · kata d’automne', credit: 'Illustration IA originale' },
+    { id: 'jodo-mist', kj: '杖道', name: 'Jōdō · brume dans la cour', credit: 'Illustration IA originale' },
+    { id: 'samurai-snow', kj: '侍', name: 'Samouraï · château sous la neige', credit: 'Illustration IA originale' }
   ];
   var BG_PREF = 'dojoTraining.homeBgPref'; // choix du fond (séparé des données)
   var BG_KEY = 'dojoTraining.homeBg'; // clé séparée : ne touche jamais aux données d’entraînement
@@ -524,7 +567,7 @@
 
   function dayScore(d) {
     var o = peekDay(d), s = state.settings, parts = [];
-    chalFor(d).forEach(function (c) { parts.push(clamp(((o.ch || {})[c.id] || 0) / c.goal, 0, 1)); });
+    chalFor(d).forEach(function (c) { parts.push(clamp(((o.ch || {})[c.id] || 0) / chalGoal(d, c), 0, 1)); });
     studyList(d).forEach(function (x) { parts.push((o.study || {})[x.id] ? 1 : 0); });
     parts.push(clamp((o.water || 0) / s.water, 0, 1));
     parts.push(clamp((o.protein || 0) / s.protein, 0, 1));
@@ -580,9 +623,10 @@
 
   function renderEtude() {
     var t = vd(), o = dayView(t), n = studyCount(t), sl = studyList(t), cs = streak(allStudyDone), best = bestStreak(allStudyDone);
-    var h = dayBar() + '<div class="grid two"><div class="card span2 streak-card"><span class="flame">学</span><div><b>' + n + '/' + sl.length + (t === today() ? ' aujourd’hui' : ' ce jour') + ' · série ' + cs + ' j</b>' +
+    var h = dayBar() + '<div class="grid two"><div class="card span2 streak-card"><span class="flame">学</span><div><b>' + n + '/' + sl.length + (t === today() ? ' aujourd’hui' : ' ce jour') + ' · série <span style="white-space:nowrap">' + cs + ' j</span></b>' +
       '<div class="muted small"><span lang="he" dir="rtl">' + esc(hebDate(t)) + '</span> · record ' + best + ' j (tout le programme)</div></div></div>';
-    h += '<div class="card span2"><ul class="study" dir="rtl">' + sl.map(function (x) {
+    h += '<div class="card span2"><div class="card-toolbar"><h3>Programme d’étude</h3><button type="button" class="btn sm ghost" data-act="study-edit">Modifier le programme</button></div>' +
+      (sl.length ? '' : '<p class="empty">Aucune étude affichée. Modifiez le programme pour en ajouter.</p>') + '<ul class="study" dir="rtl">' + sl.map(function (x) {
       var on = !!o.study[x.id], sk = streak(function (d) { return studyDone(d, x.id); });
       var dots = ''; for (var i = 6; i >= 0; i--) { var d = addDays(t, -i); dots += '<i class="' + (studyDone(d, x.id) ? 'on' : '') + '" title="' + fmtDateShort(d) + '"></i>'; }
       var links = '';
@@ -593,24 +637,26 @@
       });
       if (x.hy) links += '<a class="btn sm ghost" href="#hy-etude" data-act="hy-jump">Lire ici ↓</a>';
       return '<li class="st' + (on ? ' on' : '') + '"><button type="button" class="st-check" data-act="study" data-id="' + x.id + '" aria-pressed="' + on + '" aria-label="' + esc(x.fr) + ' : fait">' + (on ? '✓' : '') + '</button>' +
-        '<div class="st-main"><b lang="he">' + x.he + '</b><small dir="ltr">' + esc(x.fr) + ' · série ' + sk + ' j <span class="dots7" aria-label="7 derniers jours">' + dots + '</span></small>' +
+        '<div class="st-main"><b dir="auto">' + esc(x.he) + '</b><small dir="ltr">' + esc(x.fr) + ' · série ' + sk + ' j <span class="dots7" aria-label="7 derniers jours">' + dots + '</span></small>' +
         (links ? '<div class="st-links" dir="ltr">' + links + '</div>' : '') + '</div></li>';
     }).join('') + '</ul>' +
-      '<p class="hint">דבר מלכות : le bouton ouvre l’app via un Raccourci iPhone nommé « דבר מלכות » (Raccourcis → + → action « Ouvrir l’app » → דבר מלכות). Réglage dans Données &amp; réglages. <a class="lnk" href="' + DM_WEB + '" target="_blank" rel="noopener">Version web ↗</a></p></div>';
+      '<p class="hint">דבר מלכות : <a class="lnk" href="' + DM_WEB + '" target="_blank" rel="noopener">Version web ↗</a></p></div>';
     h += '<div id="hy-etude" class="span2">' + hayomYomCard(t) + '</div>';
     h += '<div class="card span2"><h3><span class="kj">七日</span> 7 derniers jours</h3>' + studyTable() + '</div>';
     h += '</div><p class="hint">Les cases repartent à zéro chaque jour à minuit ; l’historique est conservé.</p>';
     $('#etude-root').innerHTML = h;
   }
   function studyTable() {
-    var t = vd(), rows = '';
+    var t = vd(), rows = '', items = allStudyItems().filter(function (x) {
+      return Array.from({ length: 7 }).some(function (_, i) { return studyActive(addDays(t, -i), x); });
+    });
     for (var i = 0; i < 7; i++) {
       var d = addDays(t, -i), n = studyCount(d), nl = studyList(d).length;
       rows += '<tr><th scope="row">' + (d === today() ? 'Auj.' : DAYS_SHORT[parseISO(d).getDay()] + ' ' + parseISO(d).getDate()) + '</th>' +
-        STUDY.map(function (x) { return '<td class="' + (studyDone(d, x.id) ? 'ok' : '') + '">' + (!studyActive(d, x) ? '–' : studyDone(d, x.id) ? '✓' : '·') + '</td>'; }).join('') +
+        items.map(function (x) { return '<td class="' + (studyDone(d, x.id) ? 'ok' : '') + '">' + (!studyActive(d, x) ? '–' : studyDone(d, x.id) ? '✓' : '·') + '</td>'; }).join('') +
         '<td class="' + (n === nl ? 'ok' : '') + '">' + n + '/' + nl + '</td></tr>';
     }
-    return '<div class="tbl-wrap"><table class="tbl study-tbl"><thead><tr><th scope="col">Jour</th>' + STUDY.map(function (x) { return '<th scope="col" lang="he">' + (x.ab || x.he) + '</th>'; }).join('') + '<th scope="col">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return '<div class="tbl-wrap"><table class="tbl study-tbl"><thead><tr><th scope="col">Jour</th>' + items.map(function (x) { return '<th scope="col" dir="auto">' + esc(x.he) + '</th>'; }).join('') + '<th scope="col">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function renderVoie() {
@@ -627,14 +673,8 @@
     $('#voie-root').innerHTML = h;
   }
 
-  /* דבר מלכות : ouvre l’app installée (voir réglages) */
-  var DM_ANDROID = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.ssa.dvarmalchus;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.ssa.dvarmalchus') + ';end';
   function dmLinkHTML() {
-    var m = state.settings.dmOpen, href = DM_APP, web = true;
-    if (m === 'shortcut') { href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('דבר מלכות'); web = false; }
-    else if (m === 'custom' && state.settings.dmCustom) { href = state.settings.dmCustom; web = /^https?:/i.test(href); }
-    else if (/Android/i.test(navigator.userAgent || '')) { href = DM_ANDROID; web = false; }
-    return '<a class="btn sm gold" href="' + esc(href) + '"' + (web ? ' target="_blank" rel="noopener"' : '') + ' lang="he">דבר מלכות ↗</a>';
+    return '<a class="btn sm gold" href="' + DM_WEB + '" target="_blank" rel="noopener" lang="he">דבר מלכות ↗</a>';
   }
   function foodsHTML() {
     var ed = ui.foodEdit ? state.foods.filter(function (f) { return f.id === ui.foodEdit; })[0] : null;
@@ -682,7 +722,7 @@
     h += '<div class="card"><h3><span class="kj">挑</span> Défis<span class="right">série ' + cs + ' j</span></h3><div class="mini-rings n' + CHAL.length + '">' +
       CHAL.map(function (c) {
         var v = o.ch[c.id] || 0;
-        return '<div class="mini">' + ring(v / c.goal, 58, 'var(--shu)', '<b style="font-size:.9rem">' + v + '</b><small>/' + c.goal + '</small>', 5) +
+        return '<div class="mini">' + ring(v / chalGoal(t, c), 58, 'var(--shu)', '<b style="font-size:.9rem">' + v + '</b><small>/' + chalGoal(t, c) + '</small>', 5) +
           '<span class="nm">' + (c.short || c.name) + '</span><button type="button" class="btn sm" data-act="ch-add" data-id="' + c.id + '" data-n="10" aria-label="Ajouter 10 ' + c.name + '">+10</button></div>';
       }).join('') + '</div><p class="hint"><a href="#sante" class="lnk">Détail des défis (Santé) →</a></p></div>';
     // Eau & protéines
@@ -693,8 +733,8 @@
       '<div class="row"><button type="button" class="btn sm" data-act="prot" data-n="10">+10 g</button><button type="button" class="btn sm" data-act="prot" data-n="25">+25 g</button></div></div></div>';
     // Étude
     var sn = studyCount(t), ss = streak(allStudyDone), sl = studyList(t);
-    h += '<div class="card"><h3><span class="kj">学</span> Étude du jour<span class="right">' + sn + '/' + sl.length + ' · série ' + ss + ' j</span></h3>' + bar(sn / sl.length, 'gold') +
-      '<div class="study-chips" dir="rtl">' + sl.map(function (x) { var on = studyDone(t, x.id); return '<button type="button" class="schip" lang="he" data-act="study" data-id="' + x.id + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + x.he + '</button>'; }).join('') + '</div>' +
+    h += '<div class="card"><h3><span class="kj">学</span> Étude du jour<span class="right">' + sn + '/' + sl.length + ' · série ' + ss + ' j</span></h3>' + bar(sl.length ? sn / sl.length : 0, 'gold') +
+      '<div class="study-chips" dir="rtl">' + sl.map(function (x) { var on = studyDone(t, x.id); return '<button type="button" class="schip" dir="auto" data-act="study" data-id="' + x.id + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(x.he) + '</button>'; }).join('') + '</div>' +
       '<p class="hint"><a href="#etude" class="lnk">Ouvrir l’étude →</a></p></div>';
     // Compléments
     h += '<div class="card"><h3><span class="kj">薬</span> Compléments</h3>' + suppsHTML(o) + '</div>';
@@ -744,7 +784,7 @@
       var d = addDays(ws, i), dd = parseISO(d);
       var tags = '';
       DISC.forEach(function (x) {
-        if (w[x.id].day === d) tags += '<span class="tag' + (w[x.id].done ? ' done' : '') + '" style="--c:' + x.c + '" title="' + x.name + '">' + x.s + '</span>';
+        if (w[x.id].done && w[x.id].day === d) tags += '<span class="tag done" style="--c:' + x.c + '" title="' + x.name + '">' + x.s + '</span>';
         discExtra(w[x.id]).forEach(function (e) { if (e && e.day === d) tags += '<span class="tag done" style="--c:' + x.c + '" title="' + x.name + ' (en plus)">' + x.s + '</span>'; });
       });
       h += '<div class="wday' + (d === t ? ' today' : '') + '"><div class="d">' + DAYS_SHORT[dd.getDay()] + '</div><div class="n">' + dd.getDate() + '</div><div class="tags">' + tags + '</div></div>';
@@ -844,7 +884,7 @@
     var dates = {};
     state.strength.forEach(function (e) { (dates[e.date] = dates[e.date] || []).push(e); });
     var dk = Object.keys(dates).sort().reverse();
-    h += '<div class="card span2"><h3><span class="kj">歴</span> Historique<span class="right">' + dk.length + ' séance' + (dk.length > 1 ? 's' : '') + '</span></h3>';
+    h += '<div class="card span2"><div class="card-toolbar"><h3><span class="kj">歴</span> Historique <small class="muted">(' + dk.length + ')</small></h3>' + foldButton('history', 'Historique', ui.histOpen) + '</div>' + foldBody('history', ui.histOpen);
     if (!dk.length) h += '<p class="empty">Aucune séance pour l’instant.</p>';
     var shown = ui.histAll ? dk : dk.slice(0, 6);
     shown.forEach(function (d) {
@@ -861,7 +901,7 @@
         }).join('') + '</div>';
     });
     if (dk.length > 6) h += '<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn sm ghost" data-act="m-histall">' + (ui.histAll ? 'Voir moins' : 'Voir tout l’historique (' + dk.length + ')') + '</button></div>';
-    h += '</div></div>';
+    h += '</div></div></div>';
     $('#muscu-root').innerHTML = h;
   }
   /* Tableau de comparaison : première (ou avant-dernière) séance vs dernière, par exercice */
@@ -876,6 +916,10 @@
     var cls = dk > 0 || (dk === 0 && dr > 0) ? 'pos' : dk < 0 || (dk === 0 && dr < 0) ? 'neg' : '';
     return '<td class="cmp-d ' + cls + '">' + dlt(dk, ' kg') + '<small>rép. ' + dlt(dr, '', 0) + ' · vol. ' + dlt(dv, '', 0) + '</small></td>';
   }
+  function foldButton(id, title, open) {
+    return '<button type="button" class="btn sm ghost" data-muscu-fold="' + id + '" aria-controls="muscu-' + id + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Replier' : 'Déplier') + ' : ' + title + '">' + (open ? 'Replier' : 'Déplier') + '</button>';
+  }
+  function foldBody(id, open) { return '<div id="muscu-' + id + '"' + (open ? '' : ' hidden') + '>'; }
   function compareHTML() {
     var names = {};
     state.strength.forEach(function (e) { var k = normEx(e.exercise); if (!names[k]) names[k] = e.exercise; });
@@ -888,19 +932,19 @@
       rows.push({ name: names[k], grp: grp, n: es.length, a: base ? exStat(base) : null, b: exStat(last) });
     });
     rows.sort(function (x, y) { return groupName(x.grp) < groupName(y.grp) ? -1 : groupName(x.grp) > groupName(y.grp) ? 1 : x.name < y.name ? -1 : 1; });
-    var h = '<div class="card span2"><h3><span class="kj">比較</span> Comparaison poids &amp; répétitions</h3>' +
+    var h = '<div class="card span2"><div class="card-toolbar"><h3><span class="kj">比較</span> Comparaison poids &amp; répétitions</h3>' + foldButton('compare', 'Comparaison', ui.cmpOpen) + '</div>' + foldBody('compare', ui.cmpOpen) +
       '<div class="chips" role="group" aria-label="Comparer">' +
       [['first', 'Première → dernière'], ['prev', 'Avant-dernière → dernière']].map(function (m) { return '<button type="button" class="chip" data-act="cmp-mode" data-m="' + m[0] + '" aria-pressed="' + (ui.cmpMode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>' +
       '<div class="chips scroll" style="margin-top:8px" role="group" aria-label="Groupe">' +
       [{ id: 'all', name: 'Tous' }].concat(GROUPS).map(function (g) { return '<button type="button" class="chip" data-act="cmp-group" data-id="' + g.id + '" aria-pressed="' + (ui.cmpGroup === g.id) + '">' + g.name + '</button>'; }).join('') + '</div>';
-    if (!rows.length) return h + '<p class="empty">Aucun exercice à comparer pour ce groupe.</p></div>';
+    if (!rows.length) return h + '<p class="empty">Aucun exercice à comparer pour ce groupe.</p></div></div>';
     h += '<div class="tbl-wrap" style="margin-top:10px"><table class="tbl cmp-tbl"><thead><tr><th scope="col">Exercice</th><th scope="col">' + (ui.cmpMode === 'prev' ? 'Avant' : 'Début') + '</th><th scope="col">Dernière</th><th scope="col">Évolution</th></tr></thead><tbody>' +
       rows.map(function (r) {
         if (!r.a) return '<tr><th scope="row">' + esc(r.name) + '<small>' + esc(groupName(r.grp)) + '</small></th><td class="muted">—</td><td>' + statTxt(r.b) + '</td><td class="cmp-d muted">1 séance</td></tr>';
         return '<tr><th scope="row">' + esc(r.name) + '<small>' + esc(groupName(r.grp)) + '</small></th><td>' + statTxt(r.a) + '</td><td>' + statTxt(r.b) + '</td>' +
           evolCell(r.b.kg - r.a.kg, r.b.reps - r.a.reps, Math.round(r.b.vol - r.a.vol)) + '</tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="hint">Meilleure série de chaque séance : poids × répétitions. Évolution : poids, répétitions, et volume total (kg × répétitions). ▲ progression, ▼ recul.</p></div>';
+      '<p class="hint">Meilleure série de chaque séance : poids × répétitions. Évolution : poids, répétitions, et volume total (kg × répétitions). ▲ progression, ▼ recul.</p></div></div>';
     return h;
   }
   function editEntryHTML(d) {
@@ -947,15 +991,15 @@
     var h = dayBar() + '<div class="grid two"><div class="card span2 streak-card"><span class="flame">炎</span><div><b>' + cs + ' jour' + (cs > 1 ? 's' : '') + ' de série</b>' +
       '<div class="muted small">Les ' + CHAL.length + ' défis complétés chaque jour · record ' + best + ' j · ' + (t === today() ? 'aujourd’hui' : 'ce jour') + ' ' + doneN + '/' + CHAL.length + '</div></div></div>';
     CHAL.forEach(function (c) {
-      var v = o.ch[c.id] || 0, sk = streak(function (d) { return chalComplete(d, c); });
+      var v = o.ch[c.id] || 0, g = chalGoal(t, c), sk = streak(function (d) { return chalComplete(d, c); });
       var dots = '';
       for (var i = 6; i >= 0; i--) { var d = addDays(t, -i); dots += '<i class="' + (chalComplete(d, c) ? 'on' : '') + '" title="' + fmtDateShort(d) + '"></i>'; }
-      h += '<div class="card challenge">' + ring(v / c.goal, 112, 'var(--shu)', '<b>' + v + '</b><small>sur ' + c.goal + '</small>', 10) +
+      h += '<div class="card challenge">' + ring(v / g, 112, 'var(--shu)', '<b>' + v + '</b><small>sur ' + g + '</small>', 10) +
         '<div><p class="nm">' + c.name + '</p><p class="meta">Série ' + sk + ' j <span class="dots7" aria-label="7 derniers jours">' + dots + '</span></p>' +
         '<div class="btns"><button type="button" class="btn" data-act="ch-add" data-id="' + c.id + '" data-n="10">+10</button>' +
         '<button type="button" class="btn" data-act="ch-add" data-id="' + c.id + '" data-n="20">+20</button>' +
         '<button type="button" class="btn ghost" data-act="ch-add" data-id="' + c.id + '" data-n="-10" aria-label="Retirer 10 ' + c.name + '">−10</button></div>' +
-        '<div class="sub-btns"><button type="button" class="btn sm ' + (v >= c.goal ? 'gold' : '') + '" data-act="ch-full" data-id="' + c.id + '" aria-pressed="' + (v >= c.goal) + '">' + (v >= c.goal ? '✓ Terminé' : '☐ Tout fait') + '</button>' +
+        '<div class="sub-btns"><button type="button" class="btn sm ' + (v >= g ? 'gold' : '') + '" data-act="ch-full" data-id="' + c.id + '" aria-pressed="' + (v >= g) + '">' + (v >= g ? '✓ Terminé' : '☐ Tout fait') + '</button>' +
         (v ? '<button type="button" class="btn sm ghost" data-act="ch-zero" data-id="' + c.id + '">Remettre à 0</button>' : '') + '</div></div></div>';
     });
     h += '</div><p class="hint">Les compteurs repartent à zéro chaque jour à minuit ; l’historique est conservé.</p>';
@@ -1209,10 +1253,10 @@
       case 'ch-add': {
         o = day(vt); var c = findC(id), before = o.ch[id] || 0;
         o.ch[id] = Math.max(0, before + n); save(); buzz();
-        if (before < c.goal && o.ch[id] >= c.goal) toast(allChalDone(vt) ? 'Tous les défis sont faits. 見事 !' : c.name + ' : défi accompli ! 🔥');
+        if (before < chalGoal(vt, c) && o.ch[id] >= chalGoal(vt, c)) toast(allChalDone(vt) ? 'Tous les défis sont faits. 見事 !' : c.name + ' : défi accompli ! 🔥');
         break;
       }
-      case 'ch-full': { o = day(vt); var c2 = findC(id); var was = (o.ch[id] || 0) >= c2.goal; o.ch[id] = was ? 0 : c2.goal; save(); buzz(); if (!was) toast(allChalDone(vt) ? 'Tous les défis sont faits. 見事 !' : c2.name + ' : défi accompli ! 🔥'); break; }
+      case 'ch-full': { o = day(vt); var c2 = findC(id); var g2 = chalGoal(vt, c2), was = (o.ch[id] || 0) >= g2; o.ch[id] = was ? 0 : g2; save(); buzz(); if (!was) toast(allChalDone(vt) ? 'Tous les défis sont faits. 見事 !' : c2.name + ' : défi accompli ! 🔥'); break; }
       case 'ch-zero': o = day(vt); o.ch[id] = 0; save(); break;
       case 'water': { o = day(vt); var b = o.water; o.water = Math.max(0, o.water + n); save(); buzz(); if (b < state.settings.water && o.water >= state.settings.water) toast('Objectif eau atteint 💧'); break; }
       case 'prot': { o = day(vt); var bp = o.protein; o.protein = Math.max(0, o.protein + n); save(); buzz(); if (bp < state.settings.protein && o.protein >= state.settings.protein) toast('Objectif protéines atteint 💪'); else if (n > 0) toast('+' + n + ' g de protéines'); break; }
@@ -1222,6 +1266,8 @@
       case 'hy-lang': state.settings.hyLang = ['he', 'fr', 'en'].indexOf(el.dataset.l) >= 0 ? el.dataset.l : 'he'; save(); break;
       case 'hy-jump': { var hy = $('#hy-etude'); if (hy) hy.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       case 'open-settings': $('#open-data').click(); return;
+      case 'study-edit': openStudyEditor(); return;
+      case 'health-edit': openHealthEditor(); return;
       case 'food-qty': ui.foodQty[id] = clamp((ui.foodQty[id] || 1) + n, 1, 20); break;
       case 'food-add': {
         var fd = state.foods.filter(function (f) { return f.id === id; })[0]; if (!fd) return;
@@ -1362,6 +1408,16 @@
   }
 
   document.addEventListener('click', function (e) {
+    var fold = e.target.closest && e.target.closest('[data-muscu-fold]');
+    if (fold) {
+      var id = fold.dataset.muscuFold, key = id === 'compare' ? 'cmpOpen' : 'histOpen';
+      var show = ui[key] = !ui[key], label = show ? 'Replier' : 'Déplier';
+      $('#muscu-' + id).hidden = !show;
+      fold.setAttribute('aria-expanded', String(show));
+      fold.setAttribute('aria-label', label + ' : ' + (id === 'compare' ? 'Comparaison' : 'Historique'));
+      fold.textContent = label;
+      return;
+    }
     var el = e.target.closest && e.target.closest('[data-act]');
     if (el && !el.disabled) { e.preventDefault(); act(el.dataset.act, el); }
   });
@@ -1461,9 +1517,10 @@
   }
   function dailyCSV() {
     var head = ['Date', 'Jour', 'Date hébraïque', 'Score du jour (%)', 'Eau (L)', 'Protéines (g)'];
-    CHAL.forEach(function (c) { head.push(c.name + ' (objectif ' + c.goal + ')'); });
+    CHAL.forEach(function (c) { head.push(c.name, c.name + ' : objectif du jour'); });
     head.push('Défis complétés');
-    STUDY.forEach(function (x) { head.push('Étude : ' + x.he + ' (1 = fait)'); });
+    var items = allStudyItems();
+    items.forEach(function (x) { head.push('Étude : ' + x.he + ' (1 = fait)'); });
     head.push('Étude : total');
     SUPPS.forEach(function (x) { head.push('Complément : ' + x.name + ' (1 = pris)'); });
     head.push('Poids (kg)');
@@ -1475,9 +1532,9 @@
       try { hd = hebDate(d) || ''; } catch (e) {}
       var r = [d, DAYS_LONG[parseISO(d).getDay()], hd, Math.round(dayScore(d) * 100), r1((o.water || 0) / 1000 * 100) / 100, Math.round(o.protein || 0)];
       var chd = 0;
-      CHAL.forEach(function (c) { var v = (o.ch || {})[c.id]; r.push(chalActive(d, c) ? (v || 0) : ''); if (chalActive(d, c) && chalComplete(d, c)) chd++; });
+      CHAL.forEach(function (c) { var v = (o.ch || {})[c.id]; r.push(chalActive(d, c) ? (v || 0) : '', chalActive(d, c) ? chalGoal(d, c) : ''); if (chalActive(d, c) && chalComplete(d, c)) chd++; });
       r.push(chd + '/' + chalFor(d).length);
-      STUDY.forEach(function (x) { r.push(studyActive(d, x) ? ((o.study || {})[x.id] ? 1 : 0) : ''); });
+      items.forEach(function (x) { r.push(studyActive(d, x) ? ((o.study || {})[x.id] ? 1 : 0) : ''); });
       r.push(studyCount(d) + '/' + studyList(d).length);
       SUPPS.forEach(function (x) { r.push((o.supp || {})[x.id] ? 1 : 0); });
       r.push(state.weights[d] ? state.weights[d] : '');
@@ -1524,13 +1581,75 @@
   });
   $('#map-all').addEventListener('click', function () { selRoute = null; drawRoutes(true); renderCarte(); if (!state.routes.length) toast('Aucun parcours enregistré'); });
 
+  /* Objectifs et programme */
+  var healthDlg = $('#health-goals-dialog'), studyDlg = $('#study-editor-dialog'), studyDraft = [];
+  function openHealthEditor() {
+    $('#goal-water').value = state.settings.water;
+    $('#goal-protein').value = state.settings.protein;
+    $('#goal-challenges').innerHTML = CHAL.map(function (c) {
+      return '<label class="field">' + esc(c.name) + '<input type="number" inputmode="numeric" min="1" max="10000" required data-chal-target="' + c.id + '" value="' + chalGoal(today(), c) + '"></label>';
+    }).join('');
+    healthDlg.showModal();
+  }
+  $('#health-goals-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = today();
+    state.settings.water = +$('#goal-water').value;
+    state.settings.protein = +$('#goal-protein').value;
+    $$('[data-chal-target]').forEach(function (el) {
+      var id = el.dataset.chalTarget, v = +el.value;
+      if (v === chalGoal(t, findC(id))) return;
+      var days = (state.settings.challengeGoals[id] || []).filter(function (x) { return x.from !== t; });
+      days.push({ from: t, goal: v });
+      state.settings.challengeGoals[id] = days.sort(function (a, b) { return a.from.localeCompare(b.from); });
+    });
+    save(); healthDlg.close(); render(); $('[data-act="health-edit"]').focus({ preventScroll: true }); toast('Objectifs enregistrés');
+  });
+  $('#health-goals-cancel').addEventListener('click', function () { healthDlg.close(); });
+  function openStudyEditor() {
+    studyDraft = studyProgram().map(function (x) { return Object.assign({}, x); });
+    renderStudyEditor(); studyDlg.showModal();
+  }
+  function renderStudyEditor() {
+    $('#study-editor-rows').innerHTML = studyDraft.map(function (x, i) {
+      var base = studyBase(x.id), name = x.name || (base && base.he) || '';
+      return '<li class="study-edit-row"><label class="field"><span class="sr-only">Nom de l’étude ' + (i + 1) + '</span><input type="text" maxlength="80" required dir="auto" value="' + esc(name) + '" data-study-name="' + i + '"></label>' +
+        '<div class="row study-edit-actions"><label><input type="checkbox" data-study-show="' + i + '"' + (x.show ? ' checked' : '') + '> Afficher</label>' +
+        '<button type="button" class="btn sm ghost" data-study-move="-1" data-index="' + i + '" aria-label="Monter l’étude ' + (i + 1) + '"' + (!i ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="btn sm ghost" data-study-move="1" data-index="' + i + '" aria-label="Descendre l’étude ' + (i + 1) + '"' + (i === studyDraft.length - 1 ? ' disabled' : '') + '>↓</button></div></li>';
+    }).join('');
+  }
+  $('#study-editor-rows').addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.dataset.studyName != null) studyDraft[+el.dataset.studyName].name = el.value;
+    else if (el.dataset.studyShow != null) studyDraft[+el.dataset.studyShow].show = el.checked;
+  });
+  $('#study-editor-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-study-move]'); if (!b) return;
+    var i = +b.dataset.index, j = i + +b.dataset.studyMove;
+    if (j < 0 || j >= studyDraft.length) return;
+    var item = studyDraft[i]; studyDraft[i] = studyDraft[j]; studyDraft[j] = item;
+    renderStudyEditor(); $('[data-study-name="' + j + '"]').focus({ preventScroll: true });
+  });
+  $('#study-add').addEventListener('click', function () {
+    studyDraft.push({ id: 'custom-' + uid(), name: '', show: true, from: today() });
+    renderStudyEditor(); $('[data-study-name="' + (studyDraft.length - 1) + '"]').focus();
+  });
+  $('#study-editor-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var blank = studyDraft.findIndex(function (x) { return !x.name.trim(); });
+    if (blank >= 0) { $('[data-study-name="' + blank + '"]').focus(); toast('Saisissez le nom de l’étude'); return; }
+    state.settings.studyItems = normalizeStudy(studyDraft); save(); studyDlg.close(); render();
+    $('[data-act="study-edit"]').focus({ preventScroll: true }); toast('Programme enregistré');
+  });
+  $('#study-editor-cancel').addEventListener('click', function () { studyDlg.close(); });
+
   /* Données */
   var dlg = $('#data-dialog');
   $('#open-data').addEventListener('click', function () {
     $('#set-weekstart').value = String(state.settings.weekStart);
     $('#set-water').value = state.settings.water; $('#set-protein').value = state.settings.protein;
     $('#set-zm').value = state.settings.zmCity || 'auto';
-    $('#set-dm').value = state.settings.dmOpen; $('#set-dmc').value = state.settings.dmCustom; $('#set-dmc-wrap').hidden = state.settings.dmOpen !== 'custom';
     var bgs = $('#set-bg'); if (!bgs.options.length) { bgs.innerHTML = '<option value="auto">Un fond différent chaque jour</option>' + HOME_BG.map(function (b) { return '<option value="' + b.id + '">' + esc(b.name) + '</option>'; }).join(''); }
     var pf = 'auto'; try { pf = localStorage.getItem(BG_PREF) || 'auto'; } catch (er) {} bgs.value = pf;
     var bytes = (localStorage.getItem(KEY) || '').length;
@@ -1546,8 +1665,6 @@
   $('#set-protein').addEventListener('change', function (e) { var v = +e.target.value; if (v >= 10) { state.settings.protein = v; save(); render(); } });
   $('#export-table').addEventListener('click', function () { download(dailyCSV(), 'dojo-tableau-comparatif-' + today() + '.csv', 'text/csv;charset=utf-8'); toast('Tableau téléchargé (CSV)'); });
   $('#export-muscu').addEventListener('click', function () { download(muscuCSV(), 'dojo-progression-muscu-' + today() + '.csv', 'text/csv;charset=utf-8'); toast('Progression musculation téléchargée (CSV)'); });
-  $('#set-dm').addEventListener('change', function (e) { state.settings.dmOpen = e.target.value; $('#set-dmc-wrap').hidden = e.target.value !== 'custom'; save(); render(); });
-  $('#set-dmc').addEventListener('change', function (e) { state.settings.dmCustom = String(e.target.value || '').trim(); save(); render(); });
   $('#set-bg').addEventListener('change', function (e) {
     try { localStorage.setItem(BG_PREF, e.target.value); localStorage.removeItem(BG_KEY); } catch (er) {}
     render(); if (current === 'aujourdhui') applyHomeBg(true);
