@@ -547,9 +547,10 @@ body.home.bg-paikido { --home-img: url(bg/aikido.webp); --home-ov: linear-gradie
 .cmp-tbl td { white-space: nowrap; }
 body.home.bg-pjodo { --home-img: url(bg/jodo.webp); --home-ov: linear-gradient(180deg, rgba(10,9,8,.40) 0%, rgba(10,9,8,.58) 32%, rgba(10,9,8,.84) 62%, rgba(10,9,8,.92) 100%); --shu: #e07a46; --shu-deep: #b0522c; --shu-soft: rgba(224,122,70,.20); --gold: #f0d9a8; --gold-soft: rgba(240,217,168,.18); }
 
-body.home.bg-karate-autumn { --home-img: url(bg/karate-ocean.webp); --home-ov: linear-gradient(180deg, rgba(4,25,38,.26) 0%, rgba(4,25,38,.48) 32%, rgba(10,9,8,.84) 62%, rgba(10,9,8,.92) 100%); --shu: #65b9c7; --shu-deep: #337b91; --shu-soft: rgba(101,185,199,.20); --gold: #e6ddc1; --gold-soft: rgba(230,221,193,.18); }
+body.home.bg-karate-autumn { --home-img: url(bg/karate-gravure.webp); --home-ov: linear-gradient(180deg, rgba(27,16,12,.26) 0%, rgba(27,16,12,.50) 32%, rgba(10,9,8,.82) 62%, rgba(10,9,8,.92) 100%); --shu: #de8857; --shu-deep: #a24c28; --shu-soft: rgba(222,136,87,.20); --gold: #e9c27a; --gold-soft: rgba(233,194,122,.18); }
 body.home.bg-jodo-mist { --home-img: url(jodo-mist.webp); --home-ov: linear-gradient(180deg, rgba(10,9,8,.40) 0%, rgba(10,9,8,.58) 32%, rgba(10,9,8,.84) 62%, rgba(10,9,8,.92) 100%); --shu: #e07a46; --shu-deep: #b0522c; --shu-soft: rgba(224,122,70,.20); --gold: #f0d9a8; --gold-soft: rgba(240,217,168,.18); }
-body.home.bg-samurai-snow { --home-img: url(bg/samurai-lantern.webp); --home-ov: linear-gradient(180deg, rgba(21,4,9,.23) 0%, rgba(21,4,9,.48) 32%, rgba(10,9,8,.84) 62%, rgba(10,9,8,.92) 100%); --shu: #e87058; --shu-deep: #a84532; --shu-soft: rgba(232,112,88,.20); --gold: #ecc06a; --gold-soft: rgba(236,192,106,.18); }
+body.home.bg-samurai-snow { --home-img: url(bg/samurai-gravure.webp); --home-ov: linear-gradient(180deg, rgba(10,15,28,.30) 0%, rgba(10,15,28,.54) 32%, rgba(10,11,16,.82) 62%, rgba(10,10,12,.92) 100%); --shu: #9dbbe7; --shu-deep: #5274a9; --shu-soft: rgba(157,187,231,.20); --gold: #e5dfcb; --gold-soft: rgba(229,223,203,.18); }
+body.home.bg-jodo-bamboo { --home-img: url(bg/jodo-gravure.webp); --home-ov: linear-gradient(180deg, rgba(9,25,19,.30) 0%, rgba(9,25,19,.57) 32%, rgba(10,13,11,.82) 62%, rgba(10,10,10,.92) 100%); --shu: #8bbea2; --shu-deep: #477e66; --shu-soft: rgba(139,190,162,.20); --gold: #e9d5a5; --gold-soft: rgba(233,213,165,.18); }
 
 .card-toolbar, .health-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
 .card-toolbar { margin-bottom: 10px; }

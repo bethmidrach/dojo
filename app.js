@@ -536,9 +536,10 @@
     { id: 'karesansui', kj: '枯山水', name: 'Jardin zen' },
     { id: 'shiro', kj: '城', name: 'Le château' },
     { id: 'sando', kj: '参道', name: 'Chemin du sanctuaire' },
-    { id: 'karate-autumn', kj: '空手', name: 'Karaté · kata au bord de l’océan', credit: 'Illustration IA originale' },
+    { id: 'karate-autumn', kj: '空手', name: 'Karaté · kata d’automne', credit: 'Illustration IA originale' },
     { id: 'jodo-mist', kj: '杖道', name: 'Jōdō · brume dans la cour', credit: 'Illustration IA originale' },
-    { id: 'samurai-snow', kj: '侍', name: 'Samouraï · armure rouge', credit: 'Illustration IA originale' }
+    { id: 'samurai-snow', kj: '侍', name: 'Samouraï · château sous la neige', credit: 'Illustration IA originale' },
+    { id: 'jodo-bamboo', kj: '杖道', name: 'Jōdō · jō et bokken dans les bambous', credit: 'Illustration IA originale' }
   ];
   var BG_PREF = 'dojoTraining.homeBgPref'; // choix du fond (séparé des données)
   var BG_KEY = 'dojoTraining.homeBg'; // clé séparée : ne touche jamais aux données d’entraînement
