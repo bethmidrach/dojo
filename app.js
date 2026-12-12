@@ -127,12 +127,13 @@
 
   /* ───────── État ───────── */
   function defaults() {
-    return { version: 2, settings: { weekStart: 0, water: 2000, protein: 120, chalSince: {}, discGoal: {}, zmCity: 'auto', zmPos: null, hyLang: 'he', customDisc: [], studySince: {}, studyItems: [], studyStart: '2026-12-12', challengeGoals: {} }, weeks: {}, days: {}, strength: [], weights: {}, routes: [], recording: null, foods: null };
+    return { version: 2, settings: { weekStart: 0, water: 2000, protein: 120, chalSince: {}, discGoal: {}, zmCity: 'auto', zmPos: null, hyLang: 'he', customDisc: [], studySince: {}, studyItems: [], studyStart: '2026-12-12', challengeGoals: {} }, weeks: {}, days: {}, strength: [], weights: {}, routes: [], recording: null, foods: null, longTasks: [] };
   }
   function merge(base, o) {
     var s = base;
     ['weeks', 'days', 'weights'].forEach(function (k) { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) s[k] = o[k]; });
     ['strength', 'routes'].forEach(function (k) { if (Array.isArray(o[k])) s[k] = o[k]; });
+    s.longTasks = normalizeTasks(o.longTasks, true);
     if (o.settings && typeof o.settings === 'object') {
       if (typeof o.settings.studyStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.settings.studyStart)) s.settings.studyStart = o.settings.studyStart;
       if (Array.isArray(o.settings.studyItems)) s.settings.studyItems = normalizeStudy(o.settings.studyItems);
@@ -156,6 +157,22 @@
     if (Array.isArray(o.foods)) s.foods = o.foods.filter(function (f) { return f && f.n && +f.g > 0; });
     if (o.recording && Array.isArray(o.recording.points)) s.recording = o.recording;
     return migrate(s);
+  }
+  function normalizeTasks(rows, long) {
+    var seen = new Set(), date = /^\d{4}-\d{2}-\d{2}$/;
+    if (!Array.isArray(rows)) return [];
+    return rows.reduce(function (out, r) {
+      if (!r || typeof r.id !== 'string' || !/^[a-z0-9]+$/i.test(r.id) || seen.has(r.id) || typeof r.text !== 'string' || !r.text.trim()) return out;
+      if (long && !date.test(r.start)) return out;
+      seen.add(r.id);
+      var task = { id: r.id, text: r.text.trim().slice(0, 200) };
+      if (long) {
+        task.start = r.start;
+        task.doneOn = date.test(r.doneOn) && r.doneOn >= r.start && r.doneOn <= today() ? r.doneOn : null;
+      } else task.done = r.done === true;
+      out.push(task);
+      return out;
+    }, []);
   }
   /* Migration v1 → v2 : on garde tout, on ajoute aliments, nouveau défi, étude */
   function migrate(s) {
@@ -519,9 +536,9 @@
     { id: 'karesansui', kj: '枯山水', name: 'Jardin zen' },
     { id: 'shiro', kj: '城', name: 'Le château' },
     { id: 'sando', kj: '参道', name: 'Chemin du sanctuaire' },
-    { id: 'karate-autumn', kj: '空手', name: 'Karaté · kata d’automne', credit: 'Illustration IA originale' },
+    { id: 'karate-autumn', kj: '空手', name: 'Karaté · kata au bord de l’océan', credit: 'Illustration IA originale' },
     { id: 'jodo-mist', kj: '杖道', name: 'Jōdō · brume dans la cour', credit: 'Illustration IA originale' },
-    { id: 'samurai-snow', kj: '侍', name: 'Samouraï · château sous la neige', credit: 'Illustration IA originale' }
+    { id: 'samurai-snow', kj: '侍', name: 'Samouraï · armure rouge', credit: 'Illustration IA originale' }
   ];
   var BG_PREF = 'dojoTraining.homeBgPref'; // choix du fond (séparé des données)
   var BG_KEY = 'dojoTraining.homeBg'; // clé séparée : ne touche jamais aux données d’entraînement
@@ -694,6 +711,77 @@
     return h;
   }
 
+  var taskDrafts = { daily: {}, long: '' };
+  function todoRows(date, long) {
+    if (!long) return normalizeTasks(peekDay(date).todos, false);
+    return state.longTasks.filter(function (r) { return r.start <= date && (!r.doneOn || r.doneOn >= date); });
+  }
+  function todoCard(date, long) {
+    var kind = long ? 'long' : 'daily', title = long ? 'Tâches à long terme' : 'Tâches du jour';
+    var rows = todoRows(date, long), editable = !long || date === today();
+    var hint = long ? 'Les tâches non cochées réapparaissent chaque jour.' : 'Cette liste est propre à la date affichée.';
+    var out = '<section class="card span3 todo-card" id="todo-' + kind + '" aria-labelledby="todo-title-' + kind + '"><h3 id="todo-title-' + kind + '"><span class="kj" aria-hidden="true">' + (long ? '積' : '記') + '</span> ' + title + '</h3><p class="todo-hint">' + hint + '</p>';
+    if (rows.length) {
+      out += '<ul class="todo-list">' + rows.map(function (r) {
+        var done = long ? r.doneOn === date : r.done, text = esc(r.text);
+        return '<li class="todo-row' + (done ? ' is-done' : '') + '"><label><input type="checkbox" data-todo-kind="' + kind + '" data-todo-id="' + r.id + '"' + (done ? ' checked' : '') + (editable ? '' : ' disabled') + '><span dir="auto">' + text + '</span></label>' +
+          (editable ? '<button type="button" class="x-btn" data-todo-delete="' + r.id + '" data-todo-kind="' + kind + '" aria-label="Supprimer : ' + text + '">×</button>' : '') + '</li>';
+      }).join('') + '</ul>';
+    } else out += '<p class="todo-empty">Aucune tâche pour cette date.</p>';
+    if (editable) out += '<form class="todo-form" data-todo-form="' + kind + '"><input class="inp" type="text" dir="auto" name="task" maxlength="200" required placeholder="Écrire une tâche…" aria-label="Nouvelle tâche : ' + title + '" value="' + esc(long ? taskDrafts.long : taskDrafts.daily[date]) + '"><button class="btn gold" type="submit">Ajouter</button></form>';
+    else out += '<p class="todo-empty">Liste à modifier dans Aujourd’hui.</p>';
+    return out + '</section>';
+  }
+  function updateTodoCard(date, kind, focus) {
+    var card = $('#todo-' + kind);
+    if (!card) return;
+    var y = window.scrollY;
+    card.outerHTML = todoCard(date, kind === 'long');
+    if (focus) {
+      var el = $(focus, $('#todo-' + kind)) || $('input[name="task"]', $('#todo-' + kind));
+      if (el) el.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, y);
+  }
+  var todayRoot = $('#today-root');
+  todayRoot.addEventListener('input', function (e) {
+    var form = e.target.closest('[data-todo-form]'); if (!form) return;
+    if (form.dataset.todoForm === 'long') taskDrafts.long = e.target.value;
+    else taskDrafts.daily[vd()] = e.target.value;
+  });
+  todayRoot.addEventListener('submit', function (e) {
+    var kind = e.target.dataset.todoForm; if (!kind) return;
+    e.preventDefault();
+    var date = vd(), long = kind === 'long', field = e.target.elements.task;
+    if (long && date !== today()) return;
+    var text = field.value.trim().slice(0, 200);
+    if (!text) { field.focus(); return; }
+    var task = { id: uid(), text: text };
+    if (long) { task.start = date; task.doneOn = null; state.longTasks.push(task); taskDrafts.long = ''; }
+    else { task.done = false; day(date).todos = todoRows(date, false).concat(task); delete taskDrafts.daily[date]; }
+    save(); updateTodoCard(date, kind, 'input[name="task"]');
+  });
+  todayRoot.addEventListener('change', function (e) {
+    var input = e.target, id = input.dataset.todoId; if (!id) return;
+    var date = vd(), kind = input.dataset.todoKind, long = kind === 'long';
+    if (long && date !== today()) return;
+    var rows = todoRows(date, long), row = rows.find(function (r) { return r.id === id; }); if (!row) return;
+    if (long) row.doneOn = input.checked ? date : null;
+    else { row.done = input.checked; day(date).todos = rows; }
+    input.closest('li').classList.toggle('is-done', input.checked);
+    save();
+  });
+  todayRoot.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-todo-delete]'); if (!button) return;
+    var date = vd(), kind = button.dataset.todoKind, long = kind === 'long', id = button.dataset.todoDelete;
+    if (long && date !== today()) return;
+    if (!confirm('Supprimer cette tâche ?')) return;
+    var rows = (long ? state.longTasks : todoRows(date, false)).filter(function (r) { return r.id !== id; });
+    if (long) state.longTasks = rows;
+    else day(date).todos = rows;
+    save(); updateTodoCard(date, kind, 'input[name="task"]');
+  });
+
   function renderToday() {
     var t = vd(), o = dayView(t), s = state.settings, ws = weekStartOf(t), w = getWeek(ws, ws >= weekStartOf(today()));
     if (!w) { w = {}; DISC.forEach(function (x) { w[x.id] = { day: null, done: false }; }); }
@@ -744,6 +832,7 @@
       '<p class="jp" lang="ja">' + esc(pr[0]) + '</p><p class="fr">« ' + esc(pr[1]) + ' »</p><p class="hint">Gichin Funakoshi · <span lang="ja" class="brush">松濤館二十訓</span> · <a href="#voie" class="lnk">La Voie →</a></p></div>';
     // Hayom Yom
     h += hayomYomCard(t, 'span3');
+    h += todoCard(t, false) + todoCard(t, true);
     // Derniers entraînements
     var lastS = lastSessionSummary(), lastR = state.routes.slice().sort(function (a, b) { return (b.start || 0) - (a.start || 0); })[0];
     h += '<div class="card span2"><h3><span class="kj">記</span> Derniers entraînements</h3><div class="stack">' +
