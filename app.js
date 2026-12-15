@@ -26,6 +26,7 @@
   GROUPS.push({ id: 'jambes', name: 'Jambes', ex: ['Squat', 'Presse à cuisses', 'Fentes', 'Soulevé de terre roumain', 'Leg extension', 'Leg curl', 'Hip thrust', 'Mollets debout', 'Mollets assis'] });
   var DM_WEB = 'https://dvarmalchus.co.il/';
   var CH = 'https://he.chabad.org/dailystudy/';
+  var GEMARA_RETURN = '2026-12-15';
   var STUDY = [
     { id: 'chassidut', he: 'חסידות', fr: 'Ḥassidout' },
     { id: 'otzrot', he: 'אוצרות חיים', ab: 'אוצרות', fr: 'Otsarot ḥayim', added: true },
@@ -34,7 +35,7 @@
     { id: 'hayomyom', he: 'היום יום', fr: 'Hayom Yom', dm: true, hy: true, links: [['chabad.org', CH + 'hayomyom.asp']] },
     { id: 'nach', he: 'נ״ך', fr: 'Nakh' },
     { id: 'shabbat', he: 'הלכה', fr: 'Halakha' },
-    { id: 'gemara', he: 'גמרא', fr: 'Guemara', hidden: true }
+    { id: 'gemara', he: 'גמרא', fr: 'Guemara' }
   ];
   var DISC_BASE = DISC.slice();
   var DISC_COLORS = ['#b58be0', '#5ec4c4', '#e08bb0', '#9bd45a', '#e0a05a', '#6aa0e0'];
@@ -183,6 +184,11 @@
     CHAL.forEach(function (c) { if (c.added && !s.settings.chalSince[c.id]) s.settings.chalSince[c.id] = today(); });
     if (!s.settings.studySince || typeof s.settings.studySince !== 'object') s.settings.studySince = {};
     STUDY.forEach(function (x) { if (x.added && !s.settings.studySince[x.id]) s.settings.studySince[x.id] = today(); });
+    if (!s.settings.studySince.gemara) {
+      var gemara = s.settings.studyItems.find(function (x) { return x.id === 'gemara'; });
+      if (gemara && !gemara.show) { gemara.show = true; gemara.from = GEMARA_RETURN; }
+      s.settings.studySince.gemara = GEMARA_RETURN;
+    }
     if (!Array.isArray(s.settings.customDisc)) s.settings.customDisc = [];
     s.version = 2;
     return s;
@@ -285,7 +291,7 @@
   function studyProgram() {
     var rows = state.settings.studyItems.slice();
     STUDY.forEach(function (x) {
-      if (!rows.some(function (r) { return r.id === x.id; })) rows.push({ id: x.id, name: x.he, show: !x.hidden, from: state.settings.studyStart });
+      if (!rows.some(function (r) { return r.id === x.id; })) rows.push({ id: x.id, name: x.he, show: true, from: x.id === 'gemara' ? GEMARA_RETURN : state.settings.studyStart });
     });
     return rows;
   }
@@ -298,6 +304,7 @@
   function studyActive(d, x) {
     var sn = state.settings.studySince[x.id];
     if (x.added && (!sn || d < sn) && !studyDone(d, x.id)) return false;
+    if (x.id === 'gemara' && d < x.from) return studyDone(d, x.id) || d < state.settings.studyStart;
     if (!studyBase(x.id) && d < x.from) return false;
     return x.show || (d < today() && studyDone(d, x.id)) || (x.id === 'gemara' && d < state.settings.studyStart);
   }
